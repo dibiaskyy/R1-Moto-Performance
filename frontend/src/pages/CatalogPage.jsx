@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
+import { useSearchParams, Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { 
@@ -28,8 +28,9 @@ import {
 
 export default function CatalogPage() {
   const { role } = useAuth();
-  const { addToCart } = useCart();
+  const { addToCart, buyNow } = useCart();
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
 
   // Filter States
   const [selectedBrand, setSelectedBrand] = useState('all');
@@ -1016,8 +1017,9 @@ export default function CatalogPage() {
   const handleBuyNow = (product, e) => {
     if (e) e.stopPropagation();
     if (!product) return;
-    addToCart(product, 1);
+    buyNow(product, 1);
     setQuickViewProduct(null);
+    navigate('/checkout');
   };
 
   const openProductDetails = (product) => {

@@ -12,6 +12,16 @@ export function CartProvider({ children }) {
     }
   });
 
+  // Direct buy item or checkout target state: if set, checkout focuses on this or whole cart
+  const [checkoutItem, setCheckoutItem] = useState(() => {
+    try {
+      const saved = localStorage.getItem('r1_checkout_item');
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
+
   const [isCartOpen, setIsCartOpen] = useState(false);
 
   useEffect(() => {
@@ -21,6 +31,18 @@ export function CartProvider({ children }) {
       console.error('Failed to save cart to localStorage', e);
     }
   }, [cartItems]);
+
+  useEffect(() => {
+    try {
+      if (checkoutItem) {
+        localStorage.setItem('r1_checkout_item', JSON.stringify(checkoutItem));
+      } else {
+        localStorage.removeItem('r1_checkout_item');
+      }
+    } catch (e) {
+      console.error('Failed to save checkout item', e);
+    }
+  }, [checkoutItem]);
 
   const addToCart = (product, quantity = 1) => {
     if (!product) return;
@@ -47,6 +69,29 @@ export function CartProvider({ children }) {
         }
       ];
     });
+  };
+
+  // Direct Buy: sets direct checkout item without requiring full cart, or prepares direct checkout
+  const buyNow = (product, quantity = 1) => {
+    if (!product) return;
+    const item = {
+      id: product.id,
+      name: product.name,
+      sku: product.partNumber || product.sku || `R1-PROD-${product.id}`,
+      price: product.priceNum || parseFloat(String(product.price || '0').replace(/[^0-9.]/g, '')) || 0,
+      formattedPrice: product.price || `₱${(product.priceNum || 0).toLocaleString()}`,
+      image: product.image || product.primary_image || product.image_url || '/images/products/pulley-set.png',
+      model: product.model || product.fitmentSummary || 'Universal Scooter Fitment',
+      quantity
+    };
+    setCheckoutItem(item);
+    // Also ensure cart drawer is closed
+    setIsCartOpen(false);
+    return item;
+  };
+
+  const clearCheckoutItem = () => {
+    setCheckoutItem(null);
   };
 
   const removeFromCart = (productId) => {
@@ -76,6 +121,10 @@ export function CartProvider({ children }) {
     <CartContext.Provider value={{
       cartItems,
       addToCart,
+      buyNow,
+      checkoutItem,
+      setCheckoutItem,
+      clearCheckoutItem,
       removeFromCart,
       updateQuantity,
       clearCart,

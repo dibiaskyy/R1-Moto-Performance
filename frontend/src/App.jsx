@@ -14,6 +14,7 @@ import CareersPage from './pages/CareersPage';
 import ContactPage from './pages/ContactPage';
 import CompatibilityPage from './pages/CompatibilityPage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
+import CheckoutPage from './pages/CheckoutPage';
 
 // First-visit route handler: defaults to login/signup for unauthenticated first-time visitors
 function FirstVisitHandler() {
@@ -73,6 +74,7 @@ export default function App() {
             <Route path="/catalog" element={<CatalogPage />} />
             <Route path="/products" element={<CatalogPage />} />
             <Route path="/compatibility" element={<CompatibilityPage />} />
+            <Route path="/checkout" element={<CheckoutPage />} />
             <Route path="/dealer" element={<DealerPage />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="/careers" element={<CareersPage />} />

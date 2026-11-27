@@ -1,9 +1,10 @@
 import React from 'react';
 import { useCart } from '../../context/CartContext';
 import { X, Trash2, Plus, Minus, ShoppingBag, ArrowRight, ShieldCheck } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 export default function CartDrawer() {
+  const navigate = useNavigate();
   const { 
     isCartOpen, 
     setIsCartOpen, 
@@ -12,8 +13,15 @@ export default function CartDrawer() {
     updateQuantity, 
     totalCount, 
     totalAmount,
-    clearCart
+    clearCart,
+    clearCheckoutItem
   } = useCart();
+
+  const handleProceedToCheckout = () => {
+    clearCheckoutItem(); // Checkout the full cart items
+    setIsCartOpen(false);
+    navigate('/checkout');
+  };
 
   if (!isCartOpen) return null;
 
@@ -168,9 +176,7 @@ export default function CartDrawer() {
               </div>
 
               <button
-                onClick={() => {
-                  alert(`Checkout initiated for ${totalCount} items! Total: ₱${totalAmount.toLocaleString()}`);
-                }}
+                onClick={handleProceedToCheckout}
                 className="w-full py-3.5 bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-500 hover:to-rose-600 text-white font-bold text-xs uppercase tracking-wider rounded-xl transition shadow-xl shadow-rose-950 flex items-center justify-center space-x-2"
               >
                 <span>Proceed to Checkout</span>
